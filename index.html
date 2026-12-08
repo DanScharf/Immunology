@@ -4189,5 +4189,12 @@ setLang(initLang);
 window.addEventListener('hashchange',route);route();
 </script>
 
+<script>
+/* GoatCounter: count each lesson/chapter (hash route) as its own page */
+window.goatcounter={no_onload:true};
+function gcCount(){try{if(window.goatcounter&&window.goatcounter.count)window.goatcounter.count({path:location.pathname+(location.hash||'#home')});}catch(e){}}
+window.addEventListener('hashchange',gcCount);
+</script>
+<script data-goatcounter="https://immuno.goatcounter.com/count" async src="https://gc.zgo.at/count.js" onload="gcCount()"></script>
 </body>
 </html>
