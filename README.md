@@ -4,7 +4,7 @@ An interactive, bilingual (English / עברית) study website for **Basic Immun
 
 Each lecture is turned into a short, ordered set of chapters with diagrams, interactive figures, a quiz and flashcards, so the material can be learned step by step instead of from the slides alone.
 
-**Live site:** `(https://danscharf.github.io/Immunology/#home)`
+**Live site:** `https://<your-username>.github.io/<repo-name>/`
 
 ---
 
@@ -15,7 +15,10 @@ Each lecture is turned into a short, ordered set of chapters with diagrams, inte
 | 1 | 03.11 | Introduction to the immune system. Strategies of innate vs adaptive | ✅ Available |
 | 2 | 10.11 | Innate immunity: functional mechanisms | ✅ Available |
 | 3 | 17.11 | Complement, and where immune cells come from | ✅ Available |
-| 4–13 | | Antibodies, B and T cells, MHC, vaccines, Tregs and tumour immunology | Coming soon |
+| 4 | 24.11 | Adaptive immunity and antibody structure | ✅ Available |
+| 5 | 01.12 | The genetics of antibody diversity | ✅ Available |
+| 6 | 08.12 | Seeing B cells: fluorescent antibodies and B cell maturation | ✅ Available |
+| 7–13 | | BCR signalling and tolerance, T cells, MHC, vaccines, Tregs and tumour immunology | Coming soon |
 
 ## Features
 
@@ -26,6 +29,7 @@ Each lecture is turned into a short, ordered set of chapters with diagrams, inte
 - **Quiz per lesson**: exam-style multiple-choice questions in random order, each with an explanation. Your best score is saved.
 - **Flashcards and glossary** for each lesson.
 - **Dictionary**: every term from all lessons in one place, searchable and filterable. Each term has its own page, with a picture where it helps.
+- **dAIsy, the study helper**: the daisy bubble in the bottom-right corner. Ask about a term or topic and she finds the explanation in the lessons, explains the current page, lists a lesson's key points, or quizzes you. She is free and needs no account or key: she searches the site's own content instead of using an AI model, so everything she shows comes from the slides.
 - **English and Hebrew**: switch with the button in the header. Hebrew is fully right-to-left.
 - **Works on phone and desktop**, in light and dark mode.
 
