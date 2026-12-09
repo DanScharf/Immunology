@@ -18,7 +18,8 @@ Each lecture is turned into a short, ordered set of chapters with diagrams, inte
 | 4 | 24.11 | Adaptive immunity and antibody structure | ✅ Available |
 | 5 | 01.12 | The genetics of antibody diversity | ✅ Available |
 | 6 | 08.12 | Seeing B cells: fluorescent antibodies and B cell maturation | ✅ Available |
-| 7–13 | | BCR signalling and tolerance, T cells, MHC, vaccines, Tregs and tumour immunology | Coming soon |
+| 7 | 15.12 | BCR signalling, central tolerance and B cells in aging | ✅ Available |
+| 8–13 | | T cells, MHC, vaccines, Tregs and tumour immunology | Coming soon |
 
 ## Features
 

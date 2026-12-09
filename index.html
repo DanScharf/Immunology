@@ -733,7 +733,7 @@ let LESSONS = [
  [4,'24.11','Adaptive immunity and antibody structure','l4-start'],
  [5,'01.12','The genetics of antibody diversity','l5-start'],
  [6,'08.12','Seeing B cells: fluorescent antibodies and B cell maturation','l6-start'],
- [7,'15.12','Germinal center activity and affinity maturation'],
+ [7,'15.12','BCR signalling, central tolerance and B cells in aging','l7-start'],
  [8,'22.12','MHC and antigen presentation to T cells'],
  [9,'29.12','The T cell receptor and T cell development'],
  [10,'05.01','T cell activation and memory, T–B interactions, T cell signaling'],
@@ -1195,7 +1195,7 @@ const TR = {
  '④ antibodies and effector T cells return to the tissue':`④ נוגדנים ותאי T אפקטוריים חוזרים לרקמה`
 };
 
-const LESSONS_HE = [`מבוא למערכת החיסון. אסטרטגיות של החסינות המולדת מול הנרכשת`,`חסינות מולדת: הרכב ומנגנוני פעולה`,`מנגנוני החסינות המולדת (המשך), יצירת תאי מערכת החיסון והתפתחותם`,`החסינות הנרכשת ומבנה הנוגדן`,`הגנטיקה של מגוון הנוגדנים`,`לראות תאי B: נוגדנים פלואורסנטיים והבשלת תאי B`,`פעילות המרכז הנבטי (germinal center) והבשלת אפיניות`,`MHC והצגת אנטיגן לתאי T`,`הקולטן של תאי T (TCR) והתפתחות תאי T`,`שפעול תאי T וזיכרון, אינטראקציות T–B, איתות בתאי T`,`חיסונים (vaccines) והערכת תפקוד חיסוני`,`תת-אוכלוסיות של תאי T, ציטוקינים ו-Tregs`,`Tregs ואימונולוגיה של גידולים`];
+const LESSONS_HE = [`מבוא למערכת החיסון. אסטרטגיות של החסינות המולדת מול הנרכשת`,`חסינות מולדת: הרכב ומנגנוני פעולה`,`מנגנוני החסינות המולדת (המשך), יצירת תאי מערכת החיסון והתפתחותם`,`החסינות הנרכשת ומבנה הנוגדן`,`הגנטיקה של מגוון הנוגדנים`,`לראות תאי B: נוגדנים פלואורסנטיים והבשלת תאי B`,`איתות BCR, סבילות מרכזית ותאי B בהזדקנות`,`MHC והצגת אנטיגן לתאי T`,`הקולטן של תאי T (TCR) והתפתחות תאי T`,`שפעול תאי T וזיכרון, אינטראקציות T–B, איתות בתאי T`,`חיסונים (vaccines) והערכת תפקוד חיסוני`,`תת-אוכלוסיות של תאי T, ציטוקינים ו-Tregs`,`Tregs ואימונולוגיה של גידולים`];
 
 const VIEWS_HE = [`סקירה`,`1 · מה המערכת צריכה לעשות`,`2 · מולדת מול נרכשת`,`3 · ארגז הכלים המולד`,`4 · איפה זה קורה`,`5 · שש אסטרטגיות`,`בוחן`,`כרטיסיות`];
 
@@ -4008,6 +4008,275 @@ TIPS.push(
  [['marker','markers'],['סמן','סמנים'],`A molecule on a cell that identifies its type or stage.`,`מולקולה על תא שמזהה את הסוג או השלב שלו.`]
 );
 
+/* ================= LESSON 7 · Prof. Doron Melamed, lecture 4 · figures ================= */
+const barChart=(vals,labels,opt={})=>{const H=opt.h||200,top=20,base=top+H,ox=60,w=560,step=w/vals.length,bw=Math.min(52,step*0.6),mx=opt.max||1.2;
+ let g=`<line x1="${ox}" y1="${base}" x2="${ox+w}" y2="${base}" stroke="var(--muted)"/><line x1="${ox}" y1="${top}" x2="${ox}" y2="${base}" stroke="var(--muted)"/>`;
+ if(opt.y)g+=`<text x="18" y="${top+H/2}" text-anchor="middle" transform="rotate(-90 18 ${top+H/2})" class="m">${opt.y}</text>`;
+ vals.forEach((v,i)=>{const x=ox+step*i+step/2,bh=H*v/mx,c=opt.col?opt.col[i]:'var(--hema)';g+=`<rect x="${x-bw/2}" y="${base-bh}" width="${bw}" height="${bh}" rx="3" fill="${c}"/>`+t(x,base-bh-5,opt.fmt?opt.fmt(v):String(v),'mono')+t(x,base+16,labels[i],'mono');});
+ return g;};
+const FIG7={
+ bcr:()=>`<svg viewBox="0 0 640 250" role="img" aria-label="${L('Membrane IgM and its signalling chains','IgM ממברנלי ושרשראות האיתות שלו')}">
+  <rect x="0" y="190" width="640" height="18" fill="var(--eosin-soft)"/>${yIcon(330,200,3,'var(--hema)','var(--eosin)')}
+  <rect x="250" y="150" width="14" height="80" rx="6" fill="#e07a3f"/><rect x="268" y="150" width="14" height="80" rx="6" fill="#4f8fe0"/>
+  ${t(266,142,'Igβ · Igα','mono')}${t(330,26,L('recognition: the IgM binds antigen','זיהוי: ה-IgM קושר אנטיגן'),'b')}${t(266,246,L('signalling: Igα and Igβ','איתות: Igα ו-Igβ'),'b')}
+ </svg>`,
+ cascade:n=>{const box=(x,y,w,lab,step,c)=>{const on=n>=step;return `<rect x="${x-w/2}" y="${y-15}" width="${w}" height="30" rx="8" fill="${on?c:'var(--sunk)'}" fill-opacity="${on?.22:1}" stroke="${on?c:'var(--line)'}"/>`+t(x,y+5,lab,on?'b':'m');};
+  const H='var(--hema)',E='var(--eosin)',G='var(--good)';
+  let g=box(320,24,250,L('antigen cross-links IgM','אנטיגן מצליב IgM'),1,H)+box(170,80,200,'Blk / Fyn / Lyn',1,H)+box(480,80,190,L('CD45 phosphatase','פוספטאזה CD45'),1,'var(--muted)')
+   +box(320,136,300,L('Igα/Igβ phosphorylated, Syk binds','Igα/Igβ עוברים זרחון, Syk נקשר'),2,H)+box(320,192,380,'CD19 · BLNK · PLC-γ · GEFs · Tec',3,H)
+   +box(190,248,210,'PIP₂ → DAG + IP₃',4,H)+box(470,248,190,'GEFs → Ras, Rac',4,H)
+   +box(105,304,170,'DAG + Ca²⁺ → PKC',5,E)+box(320,304,210,L('IP₃ → Ca²⁺ → calcineurin','IP₃ ← Ca²⁺ ← קלצינאורין'),5,E)+box(535,304,170,L('MAP kinases','MAP kinases'),5,E)
+   +box(105,360,110,'NFκB',6,G)+box(320,360,110,'NFAT',6,G)+box(535,360,130,'AP-1 (Fos)',6,G)+t(320,404,L('gene expression → proliferation and differentiation','ביטוי גנים ← התרבות והתמיינות'),n>=6?'b':'m');
+  const A=[[320,39,170,65],[320,39,320,121],[320,151,320,177],[260,207,200,233],[380,207,460,233],[190,263,110,289],[190,263,320,289],[470,263,535,289],[105,319,105,345],[320,319,320,345],[535,319,535,345]];
+  return `<svg viewBox="0 0 640 416" role="img" aria-label="${L('Signalling through the B cell receptor','איתות דרך הקולטן של תא B')}">${A.map(a=>arrow(...a)).join('')}${g}</svg>`;},
+ prebcr:k=>{const pill2=(y,lab,c='var(--hema)')=>`<rect x="260" y="${y-14}" width="120" height="28" rx="14" fill="var(--surface)" stroke="${c}" stroke-width="2"/>`+t(320,y+5,lab,'b');
+  let g=`<rect x="0" y="58" width="640" height="10" fill="var(--eosin-soft)"/><rect x="0" y="232" width="640" height="8" fill="var(--sunk)"/>`+t(16,86,L('cytoplasm','ציטופלסמה'),'m','start')+t(16,258,L('nucleus','גרעין'),'m','start');
+  g+=yIcon(320,60,1.2,'var(--hema)','var(--good)')+t(370,30,'pre-BCR','b','start')+pill2(100,'SYK')+pill2(146,'PI3K')+pill2(192,'PKB / Akt')+pill2(272,'FOXO','var(--eosin)');
+  g+=arrow(320,114,320,132)+arrow(320,160,320,178)+arrow(320,206,320,258);
+  g+=t(320,318,L('Rag1 / Rag2 switched off','Rag1 / Rag2 כבויים'),'b')+t(140,350,L('low transcription','שעתוק נמוך'),'m')+t(320,350,L('RAG2 degraded','RAG2 מפורק'),'m')+t(500,350,L('proliferation','התרבות'),'m');
+  if(k==='erk'){['RAF','RAS','ERK','E47'].forEach((l,i)=>{g+=`<rect x="500" y="${100+i*40}" width="64" height="26" rx="5" fill="#f3e3a8" stroke="#d9a520"/>`+t(532,118+i*40,l,'b');if(i<3)g+=arrow(532,126+i*40,532,140+i*40);});g+=arrow(345,64,498,108)+arrow(500,236,345,300);}
+  return `<svg class="wide" viewBox="0 0 640 370" role="img" aria-label="${L('Pre-BCR signals turn RAG off','איתות ה-pre-BCR מכבה את RAG')}">${g}</svg>`;},
+ ragTime:()=>{const lab=['cont',"5'","10'","30'","60'","120'",'WEHI'];
+  return `<svg class="wide" viewBox="0 0 640 500" role="img" aria-label="${L('RAG expression after anti-BCR','ביטוי RAG אחרי anti-BCR')}">${barChart([1,.95,.27,.27,.15,.12,.12],lab,{y:'RAG-1',fmt:v=>v.toFixed(2)})}<g transform="translate(0 245)">${barChart([1,.98,.78,.38,.25,.15,.12],lab,{y:'RAG-2',fmt:v=>v.toFixed(2),col:Array(7).fill('var(--eosin)')})}</g>${t(340,494,L('minutes of anti-BCR stimulation (values read approximately from the slide)','דקות של גירוי anti-BCR (ערכים משוערים מהגרף בשקופית)'),'m')}</svg>`;},
+ inhib:()=>`<svg class="wide" viewBox="0 0 640 260" role="img" aria-label="${L('Kinase inhibitors and RAG','מעכבי קינאזות ו-RAG')}">${barChart([1,.49,.68,.8,1.06],['—','anti-BCR','+UO126','+LY294002',L('+ both','+ שניהם')],{max:1.3,y:L('relative Rag-1','Rag-1 יחסי'),fmt:v=>v.toFixed(2),col:['var(--muted)','var(--bad)','#d9a520','#d9a520','var(--good)']})}</svg>`,
+ mir:k=>{const steps=['BCR','PI3K','Akt','GSK3','c-myc','miR-17-92'];let g='';
+  steps.forEach((l,i)=>{const mi=l==='miR-17-92';g+=`<rect x="30" y="${16+i*42}" width="120" height="28" rx="6" fill="${mi?'var(--good-soft)':'var(--sunk)'}" stroke="${mi?'var(--good)':'var(--line)'}"/>`+t(90,35+i*42,l,'b');});
+  g+=arrow(90,44,90,58)+arrow(90,86,90,100)+`<path d="M90 128V142M80 142H100M90 170V184M80 184H100" stroke="var(--bad)" stroke-width="2.5"/>`+arrow(90,212,90,226);
+  g+=`<rect x="190" y="226" width="64" height="28" rx="6" fill="var(--sunk)" stroke="var(--line)"/>`+t(222,245,'Pten','b')+`<path d="M150 240H182M182 230V250M222 226V100H158M158 90V110" stroke="var(--bad)" stroke-width="2.5" fill="none"/>`;
+  g+=`<rect x="190" y="16" width="64" height="28" rx="6" fill="var(--hema-soft)" stroke="var(--hema)"/>`+t(222,35,'CD19','b')+arrow(190,30,152,72)+t(90,284,L('survival (vs apoptosis)','הישרדות (מול אפופטוזיס)'),'b');
+  const pct={ctl:48.6,ko:31.9,tg:52.3}[k];const R=prng(k.length*11+5);
+  g+=`<rect x="330" y="30" width="200" height="200" fill="var(--surface)" stroke="var(--muted)"/>`+cloud(R,380,195,18,14,120,'var(--muted)')+cloud(R,460,105,20,20,Math.round(pct*3),'var(--hema)')+`<rect x="420" y="55" width="96" height="104" fill="none" stroke="var(--eosin)" stroke-dasharray="5 3"/>`+t(468,50,pct+'%','h')+t(430,252,'B220 →','m')+`<text x="314" y="130" text-anchor="middle" transform="rotate(-90 314 130)" class="m">CD19</text>`;
+  g+=t(600,280,{ctl:L('control','ביקורת'),ko:'CD19 KO',tg:'CD19 KO + miR-17-92'}[k],'b','end');
+  return `<svg class="wide" viewBox="0 0 640 296" role="img" aria-label="${L('CD19, PI3K and miR-17-92','CD19,‏ PI3K ו-miR-17-92')}">${g}</svg>`;},
+ tgmouse:n=>{let g=`<rect x="30" y="40" width="90" height="30" rx="4" fill="var(--hema-soft)" stroke="var(--hema)"/>`+t(75,60,L('promoter','פרומוטר'),'b')+`<rect x="120" y="40" width="110" height="30" rx="4" fill="var(--eosin-soft)" stroke="var(--eosin)"/>`+t(175,60,L('gene','גן'),'b')+t(130,26,L('DNA construct','מבנה DNA'),'m');
+  if(n>=2)g+=arrow(236,55,286,55)+`<circle cx="326" cy="55" r="28" fill="var(--surface)" stroke="var(--muted)"/><circle cx="326" cy="55" r="8" fill="var(--hema-soft)"/>`+t(326,110,L('injected into a fertilised egg','הזרקה לביצית מופרית'),'m');
+  if(n>=3)g+=arrow(362,55,412,55)+`<ellipse cx="474" cy="60" rx="44" ry="24" fill="var(--muted)" opacity=".55"/><circle cx="512" cy="44" r="13" fill="var(--muted)" opacity=".55"/>`+t(474,136,L('placed in a pregnant female','הכנסה לנקבה הרה'),'m');
+  if(n>=4)g+=arrow(474,146,474,160)+[0,1,2,3,4].map(i=>`<ellipse cx="${374+i*50}" cy="186" rx="20" ry="11" fill="${i%2?'var(--good)':'var(--sunk)'}"/>`).join('')+t(474,220,L('pups screened for the transgene (germline expression)','בדיקת הגורים לטרנסגן (ביטוי ב-germline)'),'m');
+  return `<svg class="wide" viewBox="0 0 640 234" role="img" aria-label="${L('Making a transgenic mouse','יצירת עכבר טרנסגני')}">${g}</svg>`;},
+ helBars:k=>{const ord=['non','ig','s','m'],val={non:.8,ig:41.3,s:25.6,m:.4},lab={non:'non-Tg',ig:'Ig-Tg',s:'sHEL × Ig-Tg',m:'mHEL × Ig-Tg'};
+  return `<svg class="wide" viewBox="0 0 640 250" role="img" aria-label="${L('HEL-binding B cells','תאי B קושרי HEL')}">${barChart(ord.map(o=>val[o]),ord.map(o=>lab[o]),{max:50,y:L('% B220⁺ binding HEL','% מתאי B220⁺ שקושרים HEL'),fmt:v=>v+'%',col:ord.map(o=>o===k?'var(--eosin)':'var(--hema-soft)')})}</svg>`;},
+ bm:k=>{const D={young:[29,15,20],old:[3,2.8,20],dep:[27,12.4,6]}[k];const lab=[L('pro/pre-B','pro/pre-B'),L('immature','לא בשלים'),L('circulating','במחזור')];
+  return `<svg class="wide" viewBox="0 0 640 250" role="img" aria-label="${L('B cell fractions in the bone marrow','פרקציות תאי B במח העצם')}">${barChart(D,lab,{max:35,y:L('% of bone marrow cells','% מתאי מח העצם'),fmt:v=>String(v),col:['var(--hema)','var(--good)','#d9a520']})}</svg>`;}
+};
+/* lesson 7 · views */
+const L7VIEWS_DEF=[
+ {id:'l7-start',en:'Overview',he:'סקירה'},
+ {id:'l7-bcr',en:'1 · BCR signalling',he:'1 · איתות ה-BCR'},
+ {id:'l7-rag',en:'2 · Turning RAG off',he:'2 · כיבוי RAG'},
+ {id:'l7-survival',en:'3 · Survival signals',he:'3 · אותות הישרדות'},
+ {id:'l7-tolerance',en:'4 · Central tolerance',he:'4 · סבילות מרכזית'},
+ {id:'l7-mice',en:'5 · Transgenic mice and HEL',he:'5 · עכברים טרנסגניים ו-HEL'},
+ {id:'l7-aging',en:'6 · B cells and aging',he:'6 · תאי B והזדקנות'},
+ {id:'l7-quiz',en:'Quiz',he:'בוחן'},
+ {id:'l7-cards',en:'Flashcards',he:'כרטיסיות'}
+];
+const l7views=()=>L7VIEWS_DEF.map(v=>({id:v.id,label:LANG==='he'?v.he:v.en}));
+const nb7=i=>nextBar(i,l7views());
+const CASC=[[`Cross-linking`,`הצלבה`,`Antigen cross-links several IgM molecules. This activates the tyrosine kinases Blk, Fyn or Lyn; the phosphatase CD45 allows these receptor-associated kinases to be activated.`,`אנטיגן מצליב כמה מולקולות IgM. זה מפעיל את הטירוזין קינאזות Blk,‏ Fyn או Lyn; הפוספטאזה CD45 מאפשרת את הפעלת הקינאזות שקשורות לקולטן.`],
+ [`Syk`,`Syk`,`The activated kinases phosphorylate the cytoplasmic tails of Igα and Igβ. Syk binds the phosphorylated tails and becomes active.`,`הקינאזות המופעלות מזרחנות את הזנבות הציטופלסמתיים של Igα ו-Igβ. ‏Syk נקשר לזנבות המזורחנים ונעשה פעיל.`],
+ [`Adaptors`,`מתאמים`,`The kinases activate CD19, BLNK, PLC-γ, GEFs and Tec kinases.`,`הקינאזות מפעילות את CD19,‏ BLNK,‏ PLC-γ, ‏GEFs וקינאזות Tec.`],
+ [`Second messengers`,`שליחים שניוניים`,`PLC-γ cuts PIP₂ into DAG and IP₃. GEFs activate the small G proteins Ras and Rac.`,`PLC-γ חותך PIP₂ ל-DAG ול-IP₃. ‏GEFs מפעילים את חלבוני ה-G הקטנים Ras ו-Rac.`],
+ [`Three branches`,`שלושה ענפים`,`DAG and Ca²⁺ activate protein kinase C (→ NFκB). IP₃ raises Ca²⁺ inside the cell and activates calcineurin (→ NFAT). Ras starts MAP kinase cascades (→ Fos, part of AP-1).`,`DAG ו-Ca²⁺ מפעילים את protein kinase C ‏(← NFκB). ‏IP₃ מעלה את ה-Ca²⁺ בתא ומפעיל קלצינאורין (← NFAT). ‏Ras מתחיל מפלי MAP kinase ‏(← Fos, חלק מ-AP-1).`],
+ [`Transcription`,`שעתוק`,`NFκB, NFAT and AP-1 switch on specific genes, leading to proliferation and differentiation.`,`NFκB,‏ NFAT ו-AP-1 מפעילים גנים ספציפיים, וזה מוביל להתרבות ולהתמיינות.`]];
+const TGS=[[`Construct`,`מבנה`,`Build a DNA construct: a promoter that decides where the gene is expressed, joined to the gene (for example an immunoglobulin).`,`בונים מבנה DNA: פרומוטר שקובע איפה הגן יבוטא, מחובר לגן (למשל אימונוגלובולין).`],[`Injection`,`הזרקה`,`Inject the DNA into a fertilised egg.`,`מזריקים את ה-DNA לביצית מופרית.`],[`Transfer`,`העברה`,`Place the eggs in a pregnant (foster) female.`,`מכניסים את הביציות לנקבה הרה (פונדקאית).`],[`Screening`,`סינון`,`Screen the pups for expression of the transgene, which must be in the germline so it is inherited.`,`בודקים את הגורים לביטוי הטרנסגן, שצריך להיות ב-germline כדי שיעבור בתורשה.`]];
+const HELTXT={non:L('<b>Non-transgenic mouse.</b> Almost no B cells bind HEL (0.8%).','<b>עכבר לא טרנסגני.</b> כמעט אין תאי B שקושרים HEL‏ (0.8%).'),
+ ig:L('<b>Anti-HEL Ig transgenic.</b> Most B cells carry the transgenic anti-HEL receptor (41.3%).','<b>טרנסגני ל-Ig נגד HEL.</b> רוב תאי ה-B נושאים את הקולטן הטרנסגני נגד HEL‏ (41.3%).'),
+ s:L('<b>Soluble HEL + anti-HEL Ig.</b> Many anti-HEL B cells are still there (25.6%) although they meet their "self" antigen all the time: they are not deleted, which fits clonal anergy.','<b>HEL מסיס + Ig נגד HEL.</b> תאי B רבים נגד HEL עדיין נמצאים (25.6%) למרות שהם פוגשים כל הזמן את האנטיגן ה"עצמי" שלהם: הם לא סולקו, וזה מתאים לאנרגיה שבטית.'),
+ m:L('<b>Membrane HEL + anti-HEL Ig.</b> The anti-HEL B cells almost disappear (0.4%): this fits clonal deletion.','<b>HEL ממברנלי + Ig נגד HEL.</b> תאי ה-B נגד HEL כמעט נעלמים (0.4%): זה מתאים לסילוק שבטי.')};
+
+const R7={};
+R7['l7-start']=()=>`
+<section class="view">
+  <div class="hero">
+    <div class="stack">
+      <span class="eyebrow">${L('Basic Immunology 027604130 · Lecture 7 · Prof. Doron Melamed','אימונולוגיה בסיסית 027604130 · הרצאה 7 · פרופ׳ דורון מלמד')}</span>
+      <h1>${L('BCR signalling, central tolerance and B cells in aging','איתות BCR, סבילות מרכזית ותאי B בהזדקנות')}</h1>
+      <p class="lead">${L('Lecture 6 ended at the immature B cell, the first stage that senses antigen. This lecture asks what its receptor signals do: switch off RAG, keep the cell alive, and remove or silence cells that see self. It ends with how B cell production changes with age.','הרצאה 6 הסתיימה בתא B הלא בשל, השלב הראשון שחש אנטיגן. ההרצאה הזו שואלת מה האותות מהקולטן שלו עושים: מכבים את RAG, שומרים על התא בחיים, ומסלקים או משתיקים תאים שמזהים עצמי. היא מסתיימת באיך ייצור תאי B משתנה עם הגיל.')}</p>
+      <div class="howto"><a class="btn primary" href="#l7-bcr">${L('Start chapter 1 →','להתחיל את פרק 1 ←')}</a><a class="btn" href="#l7-quiz">${L('Jump to quiz','ישר לבוחן')}</a></div>
+    </div>
+    <div class="smear" aria-hidden="true"><svg viewBox="0 0 300 300"><rect x="0" y="200" width="300" height="16" fill="var(--eosin-soft)"/>${yIcon(150,206,3.4,'var(--hema)','var(--eosin)')}<circle cx="150" cy="250" r="12" fill="var(--good)"/></svg></div>
+  </div>
+  <div class="callout pink stack">
+    <h3>${L('The whole lecture in six sentences','כל ההרצאה בשישה משפטים')}</h3>
+    ${[[`Membrane IgM recognises antigen and its partners Igα and Igβ signal, through Syk, PLC-γ, Ras and three transcription factors (NFκB, NFAT, AP-1).`,`IgM ממברנלי מזהה אנטיגן והשותפים שלו Igα ו-Igβ מאותתים, דרך Syk,‏ PLC-γ,‏ Ras ושלושה פקטורי שעתוק (NFκB,‏ NFAT,‏ AP-1).`],
+       [`Signals from the (pre-)BCR turn RAG off: through PI3K–Akt–FOXO and through RAS–ERK–E47; anti-BCR antibodies suppress RAG within minutes.`,`אותות מה-(pre-)BCR מכבים את RAG: דרך PI3K–Akt–FOXO ודרך RAS–ERK–E47; נוגדני anti-BCR מדכאים את RAG תוך דקות.`],
+       [`The same PI3K pathway, helped by CD19, keeps B cells alive; without CD19 there are fewer B cells, and miR-17-92 can restore them.`,`אותו מסלול PI3K, בעזרת CD19, שומר על תאי B בחיים; בלי CD19 יש פחות תאי B, ו-miR-17-92 יכול להחזיר אותם.`],
+       [`Central tolerance of B cells has three main mechanisms, all in the bone marrow: clonal deletion, clonal anergy and secondary rearrangements.`,`לסבילות המרכזית של תאי B יש שלושה מנגנונים עיקריים, כולם במח העצם: סילוק שבטי, אנרגיה שבטית וסידורים משניים.`],
+       [`Transgenic mice made the HEL model: anti-HEL B cells disappear when HEL is on membranes but remain when HEL is soluble.`,`עכברים טרנסגניים יצרו את מודל ה-HEL: תאי B נגד HEL נעלמים כש-HEL נמצא על ממברנות אבל נשארים כש-HEL מסיס.`],
+       [`With age, B cell production in the bone marrow falls and antibody responses to new antigens weaken; removing old B cells revives production in mice.`,`עם הגיל, ייצור תאי B במח העצם יורד והתגובה לאנטיגנים חדשים נחלשת; סילוק תאי B ותיקים מחדש את הייצור בעכברים.`]].map((s,i)=>`<p>${i+1}. ${L(s[0],s[1])}</p>`).join('')}
+  </div>
+  ${nb7(0)}
+</section>`;
+
+R7['l7-bcr']=()=>`
+<section class="view">
+  <div class="stack"><span class="eyebrow">${L('Chapter 1 · slides 1–2, 9–10','פרק 1 · שקופיות 1–2, 9–10')}</span><h2>${L('The B cell receptor and its signals','הקולטן של תא B והאותות שלו')}</h2>
+  <p class="lead">${L('The BCR has two jobs split between two parts. Membrane IgM recognises the antigen. Its tail is too short to signal, so Igα and Igβ, which sit next to it, carry the signal into the cell.','ל-BCR שני תפקידים שמחולקים בין שני חלקים. IgM ממברנלי מזהה את האנטיגן. הזנב שלו קצר מכדי לאותת, ולכן Igα ו-Igβ, שיושבים לידו, מעבירים את האות לתוך התא.')}</p></div>
+  ${fig(FIG7.bcr())}
+  <div class="card stack"><h3>${L('From antigen to genes, step by step','מאנטיגן לגנים, שלב אחרי שלב')}</h3>
+    ${stepBtns('cs7',CASC)}<div id="cs7fig"></div><p id="cs7text" aria-live="polite"></p>
+    <p style="color:var(--muted)">${L('CD19 and CD22 sit next to the BCR on the B cell surface.','CD19 ו-CD22 יושבים ליד ה-BCR על פני תא ה-B.')}</p></div>
+  ${nb7(1)}
+</section>`;
+
+R7['l7-rag']=()=>`
+<section class="view">
+  <div class="stack"><span class="eyebrow">${L('Chapter 2 · slides 3–6','פרק 2 · שקופיות 3–6')}</span><h2>${L('Receptor signals turn RAG off','אותות מהקולטן מכבים את RAG')}</h2>
+  <p class="lead">${L('Once a cell has a working receptor, it should stop rearranging. The pre-BCR and the BCR send that message.','ברגע שלתא יש קולטן שעובד, הוא צריך להפסיק לעבור סידור מחדש. ה-pre-BCR וה-BCR שולחים את המסר הזה.')}</p></div>
+  <div class="card stack">${seg('pb7',[['pi3k',L('PI3K pathway','מסלול PI3K')],['erk',L('+ ERK pathway','+ מסלול ERK')]])}<div id="pb7fig"></div><p id="pb7text" aria-live="polite"></p></div>
+  <div class="card stack"><h3>${L('Experiment 1: anti-BCR suppresses RAG','ניסוי 1: anti-BCR מדכא את RAG')}</h3>
+    <p>${L('RAG-expressing B cells were stimulated with antibodies against the BCR, and RAG-1 and RAG-2 were measured over time. WEHI-231 is shown for comparison.','תאי B שמבטאים RAG גורו בנוגדנים נגד ה-BCR, ו-RAG-1 ו-RAG-2 נמדדו לאורך זמן. ‏WEHI-231 מוצג להשוואה.')}</p>
+    ${fig(FIG7.ragTime(),L('Within 10–30 minutes RAG expression falls sharply.','תוך 10–30 דקות ביטוי RAG יורד בחדות.'))}</div>
+  <div class="card stack"><h3>${L('Experiment 2: which pathway?','ניסוי 2: איזה מסלול?')}</h3>
+    <p>${L('The same stimulation with kinase inhibitors: UO126 blocks the ERK kinase, LY294002 blocks PI3 kinase.','אותו גירוי עם מעכבי קינאזות: UO126 חוסם את קינאזת ה-ERK, ו-LY294002 חוסם את PI3 kinase.')}</p>
+    ${fig(FIG7.inhib(),L('Each inhibitor partly restores RAG, and both together restore it fully: the BCR turns RAG off through both pathways.','כל מעכב מחזיר חלקית את RAG, ושניהם יחד מחזירים אותו לגמרי: ה-BCR מכבה את RAG דרך שני המסלולים.'))}</div>
+  ${nb7(2)}
+</section>`;
+
+R7['l7-survival']=()=>`
+<section class="view">
+  <div class="stack"><span class="eyebrow">${L('Chapter 3 · slide 7','פרק 3 · שקופית 7')}</span><h2>${L('Survival signals: CD19, PI3K and miR-17-92','אותות הישרדות: CD19,‏ PI3K ו-miR-17-92')}</h2>
+  <p class="lead">${L('BCR → PI3K → Akt blocks GSK3, so c-myc is not blocked. c-myc raises miR-17-92, which blocks Pten, a brake on PI3K. The result is survival rather than apoptosis. CD19 feeds into this pathway.','BCR ← PI3K ← Akt חוסם את GSK3, ולכן c-myc לא נחסם. ‏c-myc מעלה את miR-17-92, שחוסם את Pten, בלם של PI3K. התוצאה היא הישרדות ולא אפופטוזיס. ‏CD19 מזין את המסלול הזה.')}</p></div>
+  <div class="card stack">${seg('mr7',[['ctl',L('Control','ביקורת')],['ko','CD19 KO'],['tg','CD19 KO + miR-17-92']])}<div id="mr7fig"></div><p id="mr7text" aria-live="polite"></p></div>
+  ${nb7(3)}
+</section>`;
+
+R7['l7-tolerance']=()=>`
+<section class="view">
+  <div class="stack"><span class="eyebrow">${L('Chapter 4 · slides 8, 11–13, 24–26','פרק 4 · שקופיות 8, 11–13, 24–26')}</span><h2>${L('Central tolerance in B cells','סבילות מרכזית בתאי B')}</h2>
+  <p class="lead">${L('Back to the maturation table: pro-B and pre-B cells are antigen insensitive. The immature B cell is the first to sense antigen, and in the bone marrow an antigen it meets is most likely self. Meeting antigen at this stage leads to apoptosis or anergy: tolerance.','חזרה לטבלת ההבשלה: תאי pro-B ו-pre-B לא רגישים לאנטיגן. תא ה-B הלא בשל הוא הראשון שחש אנטיגן, ובמח העצם אנטיגן שהוא פוגש הוא כנראה עצמי. מפגש עם אנטיגן בשלב הזה מוביל לאפופטוזיס או לאנרגיה: סבילות.')}</p></div>
+  <div class="grid g3">${[[`Clonal deletion`,`סילוק שבטי`,`The self-reactive clone dies by apoptosis.`,`השבט שמגיב לעצמי מת באפופטוזיס.`],[`Clonal anergy`,`אנרגיה שבטית`,`The clone survives but no longer responds.`,`השבט שורד אבל כבר לא מגיב.`],[`Secondary rearrangements`,`סידורים משניים`,`The cell rearranges its light chain again to get a new specificity.`,`התא מסדר שוב את השרשרת הקלה כדי לקבל ספציפיות חדשה.`]].map((s,i)=>`<div class="card stack"><span class="pill ada">${i+1}</span><h3>${L(s[0],s[1])}</h3><p>${L(s[2],s[3])}</p></div>`).join('')}</div>
+  <div class="callout"><p><b>${L('All in the bone marrow.','כולם במח העצם.')}</b></p></div>
+  <div class="card stack"><h3>${L('Secondary rearrangements at the light chain locus','סידורים משניים בלוקוס השרשרת הקלה')}</h3>
+    <p>${L('The same repeated VJ rearrangement from lecture 5: an upstream V joins a downstream J and replaces the previous join.','אותו סידור VJ חוזר מהרצאה 5: ‏V במעלה הזרם מתחבר ל-J במורד ומחליף את החיבור הקודם.')}</p>
+    ${stepBtns('rr7',REAR)}<div id="rr7fig"></div><p id="rr7text" aria-live="polite"></p></div>
+  ${nb7(4)}
+</section>`;
+
+R7['l7-mice']=()=>`
+<section class="view">
+  <div class="stack"><span class="eyebrow">${L('Chapter 5 · slides 14–23','פרק 5 · שקופיות 14–23')}</span><h2>${L('Transgenic mice and the HEL model','עכברים טרנסגניים ומודל ה-HEL')}</h2></div>
+  <div class="card stack"><h3>${L('Making a transgenic mouse','יצירת עכבר טרנסגני')}</h3>${stepBtns('tg7',TGS)}<div id="tg7fig"></div><p id="tg7text" aria-live="polite"></p>
+    <p style="color:var(--muted)">${L('Examples from the slides: a mouse embryo in which the neurogenin 1 promoter drives a β-galactosidase reporter, so neural structures turn blue-green; and a GFP transgenic mouse that glows green.','דוגמאות מהשקופיות: עובר עכבר שבו הפרומוטר של neurogenin 1 מניע גן מדווח של β-galactosidase, כך שמבנים עצביים נצבעים כחול-ירוק; ועכבר טרנסגני ל-GFP שזוהר בירוק.')}</p></div>
+  <div class="card stack"><h3>${L('The HEL model','מודל ה-HEL')}</h3>
+    <p>${L('Hen egg-white lysozyme (HEL) is a foreign protein that can be made to act as "self". Three kinds of transgenic mice:','ליזוזים מחלבון ביצת תרנגולת (HEL) הוא חלבון זר שאפשר לגרום לו להתנהג כ"עצמי". שלושה סוגים של עכברים טרנסגניים:')}</p>
+    <ol class="clean"><li>1. <b>mHEL</b> · ${L('HEL on cell membranes','HEL על ממברנות תאים')}</li><li>2. <b>sHEL</b> · ${L('soluble HEL','HEL מסיס')}</li><li>3. <b>Anti-HEL IgTg</b> · ${L('a mouse immunised with HEL gives anti-HEL plasma cells → a hybridoma → its VDJ-µ and VJ-κ are cloned → "monoclonal mice" whose B cells mostly carry the anti-HEL receptor','עכבר שחוסן ב-HEL נותן תאי פלזמה נגד HEL ← היברידומה ← ה-VDJ-µ וה-VJ-κ שלה משובטים ← "עכברים חד-שבטיים" שרוב תאי ה-B שלהם נושאים את הקולטן נגד HEL')}</li></ol>
+    <p>${L('Crossing them gives double transgenic mice. Which anti-HEL B cells survive (Hartley et al., Nature 1991)?','הכלאה שלהם נותנת עכברים טרנסגניים כפולים. אילו תאי B נגד HEL שורדים (Hartley et al., Nature 1991)?')}</p>
+    ${seg('he7',[['non','non-Tg'],['ig','Ig-Tg'],['s','sHEL × Ig-Tg'],['m','mHEL × Ig-Tg']])}<div id="he7fig"></div><p id="he7text" aria-live="polite"></p></div>
+  ${nb7(5)}
+</section>`;
+
+R7['l7-aging']=()=>`
+<section class="view">
+  <div class="stack"><span class="eyebrow">${L('Chapter 6 · slides 27–35','פרק 6 · שקופיות 27–35')}</span><h2>${L('Homeostasis of the B lineage in aging','הומאוסטזיס של שושלת ה-B בהזדקנות')}</h2>
+  <p class="lead">${L('After a first infection, the immune response gives protective immunity and then long-lasting memory, so later reinfections are mild or go unnoticed. Aging changes many systems (brain, heart and vessels, hormones, muscle and bone, glucose regulation, oxidative stress) and also the immune system.','אחרי זיהום ראשון, התגובה החיסונית נותנת חסינות מגינה ואחר כך זיכרון ארוך טווח, כך שהדבקות חוזרות קלות או לא מורגשות. ההזדקנות משנה מערכות רבות (מוח, לב וכלי דם, הורמונים, שריר ועצם, ויסות סוכר, עקה חמצונית) וגם את מערכת החיסון.')}</p></div>
+  <div class="grid g2">
+    <div class="card stack"><h3>${L('Weaker responses to new antigens','תגובה חלשה יותר לאנטיגנים חדשים')}</h3>
+      <p>${L('Upper respiratory infections, influenza, pneumonia and asthma rise with age. After influenza vaccination of 1,838 people aged 60 and older, only 43–68% reached a protective antibody titer (Govaert et al., Vaccine 1994). Old mice also make less anti-NP IgG1 than young mice.','זיהומים בדרכי הנשימה העליונות, שפעת, דלקת ריאות ואסתמה עולים עם הגיל. אחרי חיסון שפעת של 1,838 אנשים בני 60 ומעלה, רק 43–68% הגיעו לרמת נוגדנים מגינה (Govaert et al., Vaccine 1994). גם עכברים מבוגרים מייצרים פחות IgG1 נגד NP מעכברים צעירים.')}</p></div>
+    <div class="card stack"><h3>${L('Who fills the B cell pool?','מי ממלא את מאגר תאי ה-B?')}</h3>
+      <p>${L('Young: a busy bone marrow and a periphery of mostly naïve B cells. Aged: few new cells in the bone marrow and a periphery full of antigen-experienced B cells. Homeostasis keeps the total number steady. How is it set?','צעיר: מח עצם פעיל ופריפריה של תאי B נאיביים בעיקר. מבוגר: מעט תאים חדשים במח העצם ופריפריה מלאה בתאי B שכבר פגשו אנטיגן. ההומאוסטזיס שומר על המספר הכולל יציב. איך הוא נקבע?')}</p></div>
+  </div>
+  <div class="card stack"><h3>${L('B cell production in the bone marrow','ייצור תאי B במח העצם')}</h3>
+    ${seg('bm7',[['young',L('Young','צעיר')],['old',L('Old','מבוגר')],['dep',L('Old, after B cell depletion','מבוגר, אחרי דלדול תאי B')]])}<div id="bm7fig"></div><p id="bm7text" aria-live="polite"></p></div>
+  <div class="callout pink"><p>${L('<b>Hypothesis:</b> in aged mice, B cell depletion causes (1) B cell deficiency in the periphery and (2) a change in B cell homeostasis. This revives B lymphopoiesis in the bone marrow and rejuvenates the peripheral repertoire.','<b>השערה:</b> בעכברים מבוגרים, דלדול תאי B גורם (1) לחוסר בתאי B בפריפריה ו-(2) לשינוי בהומאוסטזיס של תאי B. זה מחייה את יצירת תאי ה-B במח העצם ומחדש את הרפרטואר הפריפרי.')}</p></div>
+  ${nb7(6)}
+</section>`;
+
+R7['l7-quiz']=()=>`
+<section class="view">
+  <div class="stack"><span class="eyebrow">${L('Practice · exam style','תרגול · בסגנון המבחן')}</span><h2>${L('Quiz','בוחן')}</h2>
+  <p class="lead">${L(`${L7QUIZ.length} multiple-choice questions on lecture 7, in random order. Each answer shows an explanation.`,`${L7QUIZ.length} שאלות אמריקאיות על הרצאה 7, בסדר אקראי. אחרי כל תשובה מופיע הסבר.`)}</p></div>
+  <div class="card stack qcard" id="qcard"></div>
+  ${nb7(7)}
+</section>`;
+R7['l7-cards']=()=>cardsView(nb7,8,L('e.g. Syk, anergy, HEL','למשל Syk, אנרגיה, HEL'));
+
+const INIT7={
+ 'l7-bcr'(){wireSteps('cs7',CASC,FIG7.cascade,'cs7fig','cs7text');},
+ 'l7-rag'(){wireSeg('pb7',k=>{$('#pb7fig').innerHTML=fig(FIG7.prebcr(k));$('#pb7text').innerHTML=k==='erk'?L('A second route: the pre-BCR also signals through RAF, RAS and ERK to E47, and this too turns Rag1 and Rag2 down.','מסלול שני: ה-pre-BCR מאותת גם דרך RAF,‏ RAS ו-ERK אל E47, וגם זה מוריד את Rag1 ו-Rag2.'):L('Pre-BCR → SYK → PI3K → PKB (Akt). Akt phosphorylates FOXO, which then cannot switch on Rag1 and Rag2: low transcription, RAG2 is degraded, and the cell proliferates.','pre-BCR ← SYK ← PI3K ← PKB (Akt). ‏Akt מזרחן את FOXO, ואז הוא לא יכול להפעיל את Rag1 ו-Rag2: שעתוק נמוך, RAG2 מפורק, והתא מתרבה.');},'pi3k');},
+ 'l7-survival'(){wireSeg('mr7',k=>{$('#mr7fig').innerHTML=fig(FIG7.mir(k));$('#mr7text').innerHTML={ctl:L('<b>Control:</b> 48.6% of cells are CD19⁺B220⁺.','<b>ביקורת:</b> ‏48.6% מהתאים הם CD19⁺B220⁺.'),ko:L('<b>CD19 knockout:</b> 31.9%, and the spleen has fewer cells.','<b>חסר CD19:</b> ‏31.9%, ובטחול יש פחות תאים.'),tg:L('<b>CD19 knockout + miR-17-92 transgene (two copies):</b> 52.3%, back to normal. miR-17-92 rescues the survival signal that CD19 normally supports.','<b>חסר CD19 + טרנסגן miR-17-92 (שני עותקים):</b> ‏52.3%, חזרה לנורמה. ‏miR-17-92 מציל את אות ההישרדות ש-CD19 תומך בו בדרך כלל.')}[k];},'ctl');},
+ 'l7-tolerance'(){wireSteps('rr7',REAR,FIG5.rearr,'rr7fig','rr7text');},
+ 'l7-mice'(){wireSteps('tg7',TGS,FIG7.tgmouse,'tg7fig','tg7text');wireSeg('he7',k=>{$('#he7fig').innerHTML=fig(FIG7.helBars(k));$('#he7text').innerHTML=HELTXT[k];},'non');},
+ 'l7-aging'(){wireSeg('bm7',k=>{$('#bm7fig').innerHTML=fig(FIG7.bm(k));$('#bm7text').innerHTML={young:L('<b>Young:</b> pro/pre-B 29%, immature 15%, circulating B cells 20%.','<b>צעיר:</b> pro/pre-B ‏29%, לא בשלים 15%, תאי B במחזור 20%.'),old:L('<b>Old:</b> pro/pre-B only 3% and immature 2.8%, while circulating B cells stay at 20%. B lymphopoiesis is depressed.','<b>מבוגר:</b> pro/pre-B רק 3% ולא בשלים 2.8%, בעוד שתאי B במחזור נשארים 20%. יצירת תאי B מדוכאת.'),dep:L('<b>Old, after B cell depletion:</b> pro/pre-B 27% and immature 12.4%, close to young levels; circulating B cells 6%. Depletion reactivates B lymphopoiesis.','<b>מבוגר, אחרי דלדול:</b> pro/pre-B ‏27% ולא בשלים 12.4%, קרוב לרמות של צעירים; תאי B במחזור 6%. הדלדול מפעיל מחדש את יצירת תאי ה-B.')}[k];},'young');},
+ 'l7-quiz'(){QZ=l7quiz();QKEY='imm7-best';quizStart();},
+ 'l7-cards'(){GL=l7gloss();FC=GL.map((_,i)=>i);fi=0;fcInit();}
+};
+/* lesson 7 · quiz, part 1 */
+const L7QUIZ=[
+ {q:[`In the BCR, which part recognises antigen?`,`ב-BCR, איזה חלק מזהה את האנטיגן?`],o:[[`Membrane IgM`,`IgM ממברנלי`],[`Igα/Igβ`,`Igα/Igβ`],[`CD45`,`CD45`],[`Syk`,`Syk`]],a:0,e:[`Igα and Igβ carry the signal into the cell.`,`Igα ו-Igβ מעבירים את האות לתוך התא.`]},
+ {q:[`Which kinase binds the phosphorylated tails of Igα/Igβ?`,`איזו קינאזה נקשרת לזנבות המזורחנים של Igα/Igβ?`],o:[[`PKC`,`PKC`],[`Syk`,`Syk`],[`ERK`,`ERK`],[`GSK3`,`GSK3`]],a:1,e:[`Blk, Fyn or Lyn phosphorylate the tails first; Syk then binds and is activated.`,`Blk,‏ Fyn או Lyn מזרחנים קודם את הזנבות; אחר כך Syk נקשר ומופעל.`]},
+ {q:[`PLC-γ cuts PIP₂ into…`,`PLC-γ חותך PIP₂ ל…`],o:[[`DAG and IP₃`,`DAG ו-IP₃`],[`Ras and Rac`,`Ras ו-Rac`],[`NFAT and NFκB`,`NFAT ו-NFκB`],[`cAMP`,`cAMP`]],a:0,e:[`IP₃ raises Ca²⁺; DAG with Ca²⁺ activates PKC.`,`IP₃ מעלה Ca²⁺; ‏DAG עם Ca²⁺ מפעיל PKC.`]},
+ {q:[`Calcineurin activates which transcription factor?`,`קלצינאורין מפעיל איזה פקטור שעתוק?`],o:[[`NFAT`,`NFAT`],[`AP-1`,`AP-1`],[`E47`,`E47`],[`FOXO`,`FOXO`]],a:0,e:[`PKC leads to NFκB; MAP kinases lead to Fos (AP-1).`,`PKC מוביל ל-NFκB; ‏MAP kinases מובילים ל-Fos ‏(AP-1).`]},
+ {q:[`How does the pre-BCR turn RAG off through PI3K?`,`איך ה-pre-BCR מכבה את RAG דרך PI3K?`],o:[[`Akt phosphorylates FOXO, which then cannot switch on Rag1/Rag2`,`Akt מזרחן את FOXO, שאז לא יכול להפעיל את Rag1/Rag2`],[`PI3K cuts the RAG genes`,`PI3K חותך את גני RAG`],[`AID deaminates RAG`,`AID עושה דאמינציה ל-RAG`],[`TdT blocks RAG`,`TdT חוסם את RAG`]],a:0,e:[`Result: low Rag transcription, RAG2 degradation and proliferation.`,`התוצאה: שעתוק Rag נמוך, פירוק RAG2 והתרבות.`]},
+ {q:[`After anti-BCR stimulation, RAG expression…`,`אחרי גירוי ב-anti-BCR, ביטוי RAG…`],o:[[`Rises`,`עולה`],[`Falls sharply within 10–30 minutes`,`יורד בחדות תוך 10–30 דקות`],[`Does not change`,`לא משתנה`],[`Falls only after days`,`יורד רק אחרי ימים`]],a:1,e:[`Anti-BCR antibodies suppress RAG expression.`,`נוגדני anti-BCR מדכאים את ביטוי RAG.`]},
+ {q:[`UO126 and LY294002 together fully restore RAG after anti-BCR. This shows…`,`UO126 ו-LY294002 יחד מחזירים לגמרי את RAG אחרי anti-BCR. זה מראה…`],o:[[`The BCR suppresses RAG through both the ERK and PI3K pathways`,`ה-BCR מדכא את RAG דרך מסלולי ERK ו-PI3K גם יחד`],[`RAG needs ERK to be expressed`,`RAG צריך ERK כדי להתבטא`],[`The inhibitors destroy the BCR`,`המעכבים הורסים את ה-BCR`],[`PI3K is not involved`,`PI3K לא מעורב`]],a:0,e:[`Each inhibitor alone restores RAG only partly.`,`כל מעכב לבד מחזיר את RAG רק חלקית.`]},
+ {q:[`Which factor is at the end of the RAF–RAS–ERK route to Rag?`,`איזה פקטור נמצא בסוף המסלול RAF–RAS–ERK אל Rag?`],o:[[`E47`,`E47`],[`FOXO`,`FOXO`],[`NFAT`,`NFAT`],[`c-myc`,`c-myc`]],a:0,e:[`ERK acts on E47, which affects Rag expression.`,`ERK פועל על E47, שמשפיע על ביטוי Rag.`]}
+];
+/* lesson 7 · quiz, part 2 */
+L7QUIZ.push(
+ {q:[`In the survival pathway, what does miR-17-92 block?`,`במסלול ההישרדות, מה miR-17-92 חוסם?`],o:[[`Pten`,`Pten`],[`Akt`,`Akt`],[`CD19`,`CD19`],[`c-myc`,`c-myc`]],a:0,e:[`Pten is a brake on PI3K, so blocking it supports survival.`,`Pten הוא בלם של PI3K, ולכן חסימתו תומכת בהישרדות.`]},
+ {q:[`CD19 knockout mice have fewer B cells. What restores them?`,`לעכברים בלי CD19 יש פחות תאי B. מה מחזיר אותם?`],o:[[`A miR-17-92 transgene`,`טרנסגן miR-17-92`],[`More RAG`,`יותר RAG`],[`Anti-BCR antibodies`,`נוגדני anti-BCR`],[`Soluble HEL`,`HEL מסיס`]],a:0,e:[`CD19⁺B220⁺ cells: 48.6% control, 31.9% CD19 KO, 52.3% CD19 KO + miR-17-92.`,`תאי CD19⁺B220⁺: ‏48.6% ביקורת, 31.9% בלי CD19,‏ 52.3% בלי CD19 + miR-17-92.`]},
+ {q:[`Which is NOT one of the three main mechanisms of central B cell tolerance?`,`מה אינו אחד משלושת המנגנונים העיקריים של סבילות מרכזית בתאי B?`],o:[[`Clonal deletion`,`סילוק שבטי`],[`Clonal anergy`,`אנרגיה שבטית`],[`Secondary rearrangements`,`סידורים משניים`],[`Class switching`,`החלפת איזוטיפ`]],a:3,e:[`All three mechanisms act in the bone marrow.`,`שלושת המנגנונים פועלים במח העצם.`]},
+ {q:[`Where does central tolerance of B cells take place?`,`איפה מתרחשת הסבילות המרכזית של תאי B?`],o:[[`Spleen`,`טחול`],[`Bone marrow`,`מח עצם`],[`Thymus`,`תימוס`],[`Lymph node`,`בלוטת לימפה`]],a:1,e:[`"All in the bone marrow."`,`"כולם במח העצם."`]},
+ {q:[`Clonal anergy means the self-reactive cell…`,`אנרגיה שבטית פירושה שהתא שמגיב לעצמי…`],o:[[`Dies`,`מת`],[`Survives but does not respond`,`שורד אבל לא מגיב`],[`Changes its light chain`,`מחליף את השרשרת הקלה שלו`],[`Becomes a plasma cell`,`הופך לתא פלזמה`]],a:1,e:[`Deletion means death; secondary rearrangement gives a new light chain.`,`סילוק פירושו מוות; סידור משני נותן שרשרת קלה חדשה.`]},
+ {q:[`At which stage does a B cell first become sensitive to antigen?`,`באיזה שלב תא B נעשה לראשונה רגיש לאנטיגן?`],o:[[`Early pro-B`,`pro-B מוקדם`],[`Late pro-B`,`pro-B מאוחר`],[`Pre-B`,`pre-B`],[`Immature B`,`B לא בשל`]],a:3,e:[`Surface IgM appears on the immature B cell, and antigen there leads to tolerance.`,`IgM על פני התא מופיע בתא ה-B הלא בשל, ואנטיגן שם מוביל לסבילות.`]},
+ {q:[`Making a transgenic mouse: where is the DNA construct injected?`,`יצירת עכבר טרנסגני: לאן מזריקים את מבנה ה-DNA?`],o:[[`Into a fertilised egg`,`לביצית מופרית`],[`Into the spleen`,`לטחול`],[`Into the blood`,`לדם`],[`Into the bone marrow`,`למח העצם`]],a:0,e:[`The egg is then placed in a pregnant female and the pups are screened.`,`אחר כך הביצית מוכנסת לנקבה הרה והגורים נבדקים.`]},
+ {q:[`What decides where a transgene is expressed?`,`מה קובע איפה טרנסגן יתבטא?`],o:[[`The promoter in the construct`,`הפרומוטר שבמבנה`],[`The foster mother`,`האם הפונדקאית`],[`The number of pups`,`מספר הגורים`],[`The antibody isotype`,`האיזוטיפ של הנוגדן`]],a:0,e:[`For example, the neurogenin 1 promoter drove a reporter gene in neural structures.`,`למשל, הפרומוטר של neurogenin 1 הניע גן מדווח במבנים עצביים.`]}
+);
+/* lesson 7 · quiz, part 3 */
+L7QUIZ.push(
+ {q:[`How were the anti-HEL transgenic mice made?`,`איך נוצרו העכברים הטרנסגניים נגד HEL?`],o:[[`By cloning the VDJ and VJ of an anti-HEL hybridoma`,`על ידי שיבוט ה-VDJ וה-VJ של היברידומה נגד HEL`],[`By injecting HEL into newborn mice`,`על ידי הזרקת HEL לעכברים שזה עתה נולדו`],[`By removing RAG`,`על ידי הסרת RAG`],[`By class switching`,`על ידי החלפת איזוטיפ`]],a:0,e:[`A mouse immunised with HEL gives anti-HEL plasma cells, then a hybridoma, then the cloned genes.`,`עכבר שחוסן ב-HEL נותן תאי פלזמה נגד HEL, אחר כך היברידומה, ואז הגנים המשובטים.`]},
+ {q:[`In mHEL × anti-HEL Ig double transgenic mice, the anti-HEL B cells…`,`בעכברים טרנסגניים כפולים mHEL × Ig נגד HEL, תאי ה-B נגד HEL…`],o:[[`Almost disappear (0.4%)`,`כמעט נעלמים (0.4%)`],[`Are the majority (41.3%)`,`הם הרוב (41.3%)`],[`Are 25.6%`,`הם 25.6%`],[`Become plasma cells`,`הופכים לתאי פלזמה`]],a:0,e:[`Membrane-bound HEL fits clonal deletion.`,`HEL שקשור לממברנה מתאים לסילוק שבטי.`]},
+ {q:[`In sHEL × anti-HEL Ig mice, many anti-HEL B cells remain (25.6%). This fits…`,`בעכברי sHEL × Ig נגד HEL נשארים תאי B רבים נגד HEL‏ (25.6%). זה מתאים ל…`],o:[[`Clonal deletion`,`סילוק שבטי`],[`Clonal anergy`,`אנרגיה שבטית`],[`Class switching`,`החלפת איזוטיפ`],[`Affinity maturation`,`הבשלת אפיניות`]],a:1,e:[`The cells are present but silenced, rather than removed.`,`התאים נמצאים אבל מושתקים, ולא מסולקים.`]},
+ {q:[`In the influenza vaccination study of 1,838 people aged 60 and older, a protective antibody titer was found in…`,`במחקר חיסון השפעת ב-1,838 אנשים בני 60 ומעלה, רמת נוגדנים מגינה נמצאה ב…`],o:[[`43–68%`,`43–68%`],[`90–95%`,`90–95%`],[`10–20%`,`10–20%`],[`100%`,`100%`]],a:0,e:[`Govaert et al., Vaccine 1994: responses to new antigens are weaker with age.`,`Govaert et al., Vaccine 1994: התגובה לאנטיגנים חדשים חלשה יותר עם הגיל.`]},
+ {q:[`How does the cellular composition of the B lineage change with age?`,`איך משתנה ההרכב התאי של שושלת ה-B עם הגיל?`],o:[[`Fewer new cells from the bone marrow, and a periphery full of antigen-experienced B cells`,`פחות תאים חדשים ממח העצם, ופריפריה מלאה בתאי B שפגשו אנטיגן`],[`More new cells and fewer experienced cells`,`יותר תאים חדשים ופחות תאים מנוסים`],[`No change at all`,`אין שינוי כלל`],[`Only T cells change`,`רק תאי T משתנים`]],a:0,e:[`Homeostasis keeps the total number steady while the mix changes.`,`ההומאוסטזיס שומר על המספר הכולל יציב בזמן שההרכב משתנה.`]},
+ {q:[`In old mice, the pro/pre-B fraction in the bone marrow is about…`,`בעכברים מבוגרים, פרקציית ה-pro/pre-B במח העצם היא בערך…`],o:[[`29%, as in young mice`,`29%, כמו בעכברים צעירים`],[`3%`,`3%`],[`50%`,`50%`],[`20%`,`20%`]],a:1,e:[`Young: 29% pro/pre-B and 15% immature; old: 3% and 2.8%.`,`צעירים: ‏29% pro/pre-B ו-15% לא בשלים; מבוגרים: ‏3% ו-2.8%.`]},
+ {q:[`What happened in old mice after B cell depletion?`,`מה קרה בעכברים מבוגרים אחרי דלדול תאי B?`],o:[[`B lymphopoiesis in the bone marrow was reactivated`,`יצירת תאי B במח העצם הופעלה מחדש`],[`The bone marrow emptied completely`,`מח העצם התרוקן לגמרי`],[`Only T cells recovered`,`רק תאי T התאוששו`],[`Nothing changed`,`שום דבר לא השתנה`]],a:0,e:[`pro/pre-B rose to 27% and immature cells to 12.4%, close to young levels.`,`pro/pre-B עלה ל-27% והתאים הלא בשלים ל-12.4%, קרוב לרמות של צעירים.`]},
+ {q:[`According to the hypothesis in the lecture, B cell depletion in aged mice works because it causes…`,`לפי ההשערה בהרצאה, דלדול תאי B בעכברים מבוגרים פועל כי הוא גורם ל…`],o:[[`B cell deficiency in the periphery and a change in B cell homeostasis`,`חוסר בתאי B בפריפריה ושינוי בהומאוסטזיס של תאי B`],[`More somatic mutations`,`יותר מוטציות סומטיות`],[`Loss of RAG`,`אובדן RAG`],[`Class switching to IgA`,`החלפת איזוטיפ ל-IgA`]],a:0,e:[`That revives B lymphopoiesis and rejuvenates the peripheral repertoire.`,`זה מחייה את יצירת תאי ה-B ומחדש את הרפרטואר הפריפרי.`]}
+);
+const l7quiz=()=>L7QUIZ.map(q=>({q:L(q.q[0],q.q[1]),o:q.o.map(x=>L(x[0],x[1])),a:q.a,e:L(q.e[0],q.e[1])}));
+/* lesson 7 · glossary and tips */
+const L7GLOSS=[
+ [[`Igα/Igβ`,`Igα/Igβ`],[`The two chains beside membrane IgM that carry the signal into the B cell.`,`שתי השרשראות שליד ה-IgM הממברנלי ומעבירות את האות לתוך תא ה-B.`]],
+ [[`Syk`,`Syk`],[`A kinase that binds the phosphorylated tails of Igα/Igβ and passes the signal on.`,`קינאזה שנקשרת לזנבות המזורחנים של Igα/Igβ ומעבירה את האות הלאה.`]],
+ [[`CD45`,`CD45`],[`A phosphatase that lets the receptor-associated kinases be activated.`,`פוספטאזה שמאפשרת את הפעלת הקינאזות שקשורות לקולטן.`]],
+ [[`CD19`,`CD19`],[`A molecule next to the BCR that strengthens its signalling and supports B cell survival.`,`מולקולה שיושבת ליד ה-BCR, מחזקת את האיתות שלו ותומכת בהישרדות תאי B.`]],
+ [[`PLC-γ`,`PLC-γ`],[`An enzyme that cuts PIP₂ into DAG and IP₃.`,`אנזים שחותך PIP₂ ל-DAG ול-IP₃.`]],
+ [[`Calcineurin`,`קלצינאורין`],[`A calcium-activated enzyme that switches on the transcription factor NFAT.`,`אנזים שמופעל על ידי סידן ומפעיל את פקטור השעתוק NFAT.`]],
+ [[`NFκB`,`NFκB`],[`A transcription factor activated downstream of protein kinase C.`,`פקטור שעתוק שמופעל במורד protein kinase C.`]],
+ [[`NFAT`,`NFAT`],[`A transcription factor activated by calcineurin after a rise in calcium.`,`פקטור שעתוק שמופעל על ידי קלצינאורין אחרי עלייה בסידן.`]],
+ [[`AP-1`,`AP-1`],[`A transcription factor whose component Fos is induced by MAP kinase cascades.`,`פקטור שעתוק שהרכיב שלו Fos מושרה על ידי מפלי MAP kinase.`]],
+ [[`Pre-BCR`,`pre-BCR`],[`The receptor on the pre-B cell; its signals stop rearrangement and drive proliferation.`,`הקולטן על תא ה-pre-B; האותות שלו עוצרים את הסידור מחדש ומניעים התרבות.`]],
+ [[`FOXO`,`FOXO`],[`A transcription factor that switches on Rag1 and Rag2; Akt phosphorylates it and stops it.`,`פקטור שעתוק שמפעיל את Rag1 ו-Rag2; ‏Akt מזרחן אותו ועוצר אותו.`]],
+ [[`PI3K`,`PI3K`],[`A kinase in the pathway from the receptor to Akt, which turns RAG off and supports survival.`,`קינאזה במסלול מהקולטן ל-Akt, שמכבה את RAG ותומך בהישרדות.`]],
+ [[`Pten`,`Pten`],[`A brake on the PI3K pathway; miR-17-92 blocks it.`,`בלם של מסלול ה-PI3K; ‏miR-17-92 חוסם אותו.`]],
+ [[`miR-17-92`,`miR-17-92`],[`A microRNA cluster induced by c-myc that blocks Pten and supports B cell survival.`,`אשכול מיקרו-RNA שמושרה על ידי c-myc, חוסם את Pten ותומך בהישרדות תאי B.`]],
+ [[`Central tolerance`,`סבילות מרכזית`],[`Removing or silencing self-reactive B cells in the bone marrow.`,`סילוק או השתקה של תאי B שמגיבים לעצמי, במח העצם.`]],
+ [[`Clonal deletion`,`סילוק שבטי`],[`A self-reactive clone dies by apoptosis.`,`שבט שמגיב לעצמי מת באפופטוזיס.`]],
+ [[`Clonal anergy`,`אנרגיה שבטית`],[`A self-reactive clone survives but no longer responds.`,`שבט שמגיב לעצמי שורד אבל כבר לא מגיב.`]],
+ [[`Secondary rearrangement`,`סידור משני`],[`Rearranging the light chain again to replace a self-reactive specificity.`,`סידור חוזר של השרשרת הקלה כדי להחליף ספציפיות שמגיבה לעצמי.`]],
+ [[`Transgenic mouse`,`עכבר טרנסגני`],[`A mouse carrying an added gene (a transgene) in its germline.`,`עכבר שנושא גן נוסף (טרנסגן) ב-germline שלו.`]],
+ [[`HEL`,`HEL`],[`Hen egg-white lysozyme, the model antigen used to study B cell tolerance.`,`ליזוזים מחלבון ביצת תרנגולת, אנטיגן המודל ששימש לחקר הסבילות של תאי B.`]],
+ [[`B lymphopoiesis`,`יצירת תאי B`],[`The production of new B cells in the bone marrow.`,`ייצור תאי B חדשים במח העצם.`]],
+ [[`Homeostasis`,`הומאוסטזיס`],[`Keeping the size of a cell population steady over time.`,`שמירה על גודל קבוע של אוכלוסיית תאים לאורך זמן.`]]
+];
+const l7gloss=()=>L7GLOSS.map(g=>[L(g[0][0],g[0][1]),L(g[1][0],g[1][1])]);
+TIPS.push(
+ [['kinase','kinases','tyrosine kinase'],['קינאזה','קינאזות','טירוזין קינאזה'],`An enzyme that adds a phosphate group to a protein, usually switching it on or off.`,`אנזים שמוסיף קבוצת זרחן לחלבון, ובדרך כלל מדליק או מכבה אותו.`],
+ [['phosphatase'],['פוספטאזה'],`An enzyme that removes a phosphate group from a protein.`,`אנזים שמסיר קבוצת זרחן מחלבון.`],
+ [['phosphorylate','phosphorylated','phosphorylation'],['זרחון','מזורחן','מזורחנים'],`Adding a phosphate group to a protein to change its activity.`,`הוספת קבוצת זרחן לחלבון כדי לשנות את פעילותו.`],
+ [['inhibitor','inhibitors'],['מעכב','מעכבים'],`A substance that blocks a specific enzyme, used to test what that enzyme does.`,`חומר שחוסם אנזים מסוים, ומשמש כדי לבדוק מה האנזים עושה.`],
+ [['knockout','knockout mice'],['נוקאאוט','עכברי נוקאאוט'],`An animal in which one gene has been switched off on purpose.`,`בעל חיים שבו גן אחד כובה בכוונה.`],
+ [['microRNA'],['מיקרו-RNA'],`A very short RNA that blocks the production of specific proteins.`,`RNA קצר מאוד שחוסם ייצור של חלבונים מסוימים.`],
+ [['promoter'],['פרומוטר'],`The DNA in front of a gene that decides when and where it is expressed.`,`ה-DNA שלפני גן וקובע מתי ואיפה הוא מבוטא.`],
+ [['reporter gene'],['גן מדווח'],`A gene whose product is easy to see, used to show where another gene is active.`,`גן שהתוצר שלו קל לראייה, ומשמש כדי להראות איפה גן אחר פעיל.`],
+ [['GFP'],['GFP'],`Green fluorescent protein, a protein from a jellyfish that glows green.`,`חלבון פלואורסנטי ירוק, חלבון ממדוזה שזוהר בירוק.`],
+ [['lysozyme'],['ליזוזים'],`An enzyme that breaks the cell wall of bacteria; found in tears, saliva and egg white.`,`אנזים שמפרק את דופן התא של חיידקים; נמצא בדמעות, ברוק ובחלבון ביצה.`],
+ [['soluble'],['מסיס'],`Dissolved in fluid rather than attached to a membrane.`,`מומס בנוזל ולא קשור לממברנה.`],
+ [['titer','titre'],['טיטר','רמת נוגדנים'],`A measure of how much antibody is present in serum.`,`מדד לכמות הנוגדנים בסרום.`],
+ [['depletion','depleted'],['דלדול','מדולדל'],`Removing a cell population, for example with antibodies against it.`,`סילוק של אוכלוסיית תאים, למשל בעזרת נוגדנים נגדה.`]
+);
+
 /* ---------- dictionary ---------- */
 const DICTFIG=[
  [/^(antigen|peptide|epitope)s?$/i,()=>FIG.epitope()],[/^(mhc i|mhc ii|mhc|iff|apc|cross-presentation|hla)\b/i,()=>FIG.mhc()],
@@ -4036,6 +4305,9 @@ const DICTFIG=[
  [/^chromosomal translocation/i,()=>FIG5.transloc()],[/^secondary repertoire/i,()=>FIG5.mut(3)]
 ,[/^(flow cytometry|forward scatter|side scatter|gate)$/i,()=>FIG6.plot('scatter')],[/^immunofluorescence/i,()=>FIG6.ifl()],
  [/^(pro-b|pre-b|immature b) cell/i,()=>FIG6.stages('epro')],[/^(b220|cd43|rag1)/i,()=>FIG6.facs('normal')]
+,[/^(syk|cd45|nfat|nfκb|ap-1|plc|calcineurin)/i,()=>FIG7.cascade(6)],[/^(igα|igβ)/i,()=>FIG7.bcr()],[/^(pre-bcr|foxo|pi3k)/i,()=>FIG7.prebcr('pi3k')],
+ [/^(pten|mir-17|cd19)/i,()=>FIG7.mir('ctl')],[/^(central tolerance|clonal deletion|clonal anergy)/i,()=>FIG7.helBars('m')],[/^(transgenic|hel$)/i,()=>FIG7.tgmouse(4)],
+ [/^(b lymphopoiesis|homeostasis)/i,()=>FIG7.bm('old')]
 ];
 const DICTCELL={neutrophil:'neutrophil',monocyte:'monocyte',macrophage:'macrophage','dendritic cell':'dc',eosinophil:'eosinophil',basophil:'basophil','mast cell':'mast','nk cell':'nk',ilc:'ilc'};
 let DICT=[];
@@ -4047,6 +4319,7 @@ function dictBuild(){const he=LANG==='he';const out=[];const seen=new Set();
   L4GLOSS.forEach(g=>push(g[0][0],L(g[0][0],g[0][1]),L(g[1][0],g[1][1]),4,'l4-start'));
   L5GLOSS.forEach(g=>push(g[0][0],L(g[0][0],g[0][1]),L(g[1][0],g[1][1]),5,'l5-start'));
   L6GLOSS.forEach(g=>push(g[0][0],L(g[0][0],g[0][1]),L(g[1][0],g[1][1]),6,'l6-start'));
+  L7GLOSS.forEach(g=>push(g[0][0],L(g[0][0],g[0][1]),L(g[1][0],g[1][1]),7,'l7-start'));
   EN.CELLS.forEach((c,i)=>push(c.name,CELLS[i].name,CELLS[i].one,1,'innate'));
   TIPS.forEach(tp=>{const en=tp[0][0];const nm=(he&&tp[1].length?tp[1][0]:en);push(en,/[A-Z]/.test(nm)||he?nm:nm[0].toUpperCase()+nm.slice(1),L(tp[2],tp[3]),0,'');});
   out.sort((a,b)=>a.term.localeCompare(b.term,he?'he':'en'));DICT=out;}
@@ -4056,7 +4329,7 @@ const RDICT=()=>{dictBuild();const n=c=>DICT.filter(d=>d.cat===c).length;
   <div class="stack"><span class="eyebrow">${L('Basic Immunology · all lessons','אימונולוגיה בסיסית · כל השיעורים')}</span><h1>${L('Dictionary','מילון')}</h1>
   <p class="lead">${L(`Every term from the lessons in one place, ${DICT.length} so far. Click a term to open its page; terms with a picture are marked. New terms are added automatically with every lesson.`,`כל המונחים מהשיעורים במקום אחד, ${DICT.length} עד עכשיו. לחצו על מונח כדי לפתוח את הדף שלו; מונחים עם תמונה מסומנים. מונחים חדשים מתווספים אוטומטית עם כל שיעור.`)}</p></div>
   <div class="stack"><label for="dictq" class="eyebrow">${L('Search','חיפוש')}</label><input id="dictq" type="search" placeholder="${L('e.g. complement, NK, caspase','למשל משלים, NK, קספאז')}">
-  <div class="filters" id="dictf" role="group">${[['all',L('All','הכול'),DICT.length],['1',L('Lesson 1','שיעור 1'),n(1)],['2',L('Lesson 2','שיעור 2'),n(2)],['3',L('Lesson 3','שיעור 3'),n(3)],['4',L('Lesson 4','שיעור 4'),n(4)],['5',L('Lesson 5','שיעור 5'),n(5)],['6',L('Lesson 6','שיעור 6'),n(6)],['0',L('Basic science','מדע בסיסי'),n(0)],['pic',L('With a picture','עם תמונה'),DICT.filter(d=>d.fig||cellOf(d)).length]].map(([k,l,c],i)=>`<button aria-pressed="${i===0}" data-f="${k}">${l} · ${c}</button>`).join('')}</div></div>
+  <div class="filters" id="dictf" role="group">${[['all',L('All','הכול'),DICT.length],['1',L('Lesson 1','שיעור 1'),n(1)],['2',L('Lesson 2','שיעור 2'),n(2)],['3',L('Lesson 3','שיעור 3'),n(3)],['4',L('Lesson 4','שיעור 4'),n(4)],['5',L('Lesson 5','שיעור 5'),n(5)],['6',L('Lesson 6','שיעור 6'),n(6)],['7',L('Lesson 7','שיעור 7'),n(7)],['0',L('Basic science','מדע בסיסי'),n(0)],['pic',L('With a picture','עם תמונה'),DICT.filter(d=>d.fig||cellOf(d)).length]].map(([k,l,c],i)=>`<button aria-pressed="${i===0}" data-f="${k}">${l} · ${c}</button>`).join('')}</div></div>
   <div class="dictgrid" id="dictgrid">${DICT.map((d,i)=>`<button class="dterm" data-i="${i}" data-c="${d.cat}" data-p="${d.fig||cellOf(d)?1:0}">${d.fig||cellOf(d)?`<span class="dpic" aria-label="${L('has a picture','יש תמונה')}">◐</span>`:''}<b>${esc(d.term)}</b><span>${esc(d.def)}</span><em>${d.cat?L('Lesson ','שיעור ')+d.cat:L('Basic science','מדע בסיסי')}</em></button>`).join('')}</div>
   <p id="dictnone" hidden>${L('No matching terms.','לא נמצאו מונחים.')}</p>
   <div class="dmodal" id="dmodal" hidden><div class="dcard" role="dialog" aria-modal="true" aria-labelledby="dtitle"><button class="dclose" id="dclose" aria-label="${L('Close','סגירה')}">✕</button><div id="dbody"></div></div></div>
@@ -4077,6 +4350,7 @@ function lessonOf(id){
   const v4=l4views();if(v4.some(x=>x.id===id))return {n:4,views:v4,R:R4,I:INIT4,name:L('Adaptive immunity and antibody structure','החסינות הנרכשת ומבנה הנוגדן')};
   const v5=l5views();if(v5.some(x=>x.id===id))return {n:5,views:v5,R:R5,I:INIT5,name:L('The genetics of antibody diversity','הגנטיקה של מגוון הנוגדנים')};
   const v6=l6views();if(v6.some(x=>x.id===id))return {n:6,views:v6,R:R6,I:INIT6,name:L('Seeing B cells: fluorescent antibodies and B cell maturation','לראות תאי B: נוגדנים פלואורסנטיים והבשלת תאי B')};
+  const v7=l7views();if(v7.some(x=>x.id===id))return {n:7,views:v7,R:R7,I:INIT7,name:L('BCR signalling, central tolerance and B cells in aging','איתות BCR, סבילות מרכזית ותאי B בהזדקנות')};
   return null;}
 function route(){
   hideTip();
@@ -4102,7 +4376,7 @@ const DZ_STOP=new Set(('a an the of to in on and or is are was be it this that w
  ' מה מי איך למה מתי איפה זה זו זאת של על עם את אני אתה את הוא היא הם הן יש אין או גם כל לי לך תסבירי הסבירי הסבר תסביר תגידי ספרי בבקשה משמעות הגדרה פירוש').split(' '));
 const DZ_PRE=/^[ובכלמשה]{1,3}(?=[֐-׿]{3,})/;
 function dzTokens(s){return (s.toLowerCase().match(/[a-z0-9α-ωκγβλ\-\+]+|[֐-׿״׳"']+/g)||[]).map(w=>w.replace(/["'׳״]/g,'').replace(/^-+|-+$/g,'')).filter(w=>w.length>1&&!DZ_STOP.has(w)).map(w=>/[֐-׿]/.test(w)?w.replace(DZ_PRE,''):w.replace(/(ies)$/,'y').replace(/(?<=[a-z]{3})s$/,''));}
-function dzLessons(){return [{n:1,views:VIEWS,R:LANG==='he'?RH:R,quiz:()=>QUIZ},{n:2,views:l2views(),R:R2,quiz:l2quiz},{n:3,views:l3views(),R:R3,quiz:l3quiz},{n:4,views:l4views(),R:R4,quiz:l4quiz},{n:5,views:l5views(),R:R5,quiz:l5quiz},{n:6,views:l6views(),R:R6,quiz:l6quiz}];}
+function dzLessons(){return [{n:1,views:VIEWS,R:LANG==='he'?RH:R,quiz:()=>QUIZ},{n:2,views:l2views(),R:R2,quiz:l2quiz},{n:3,views:l3views(),R:R3,quiz:l3quiz},{n:4,views:l4views(),R:R4,quiz:l4quiz},{n:5,views:l5views(),R:R5,quiz:l5quiz},{n:6,views:l6views(),R:R6,quiz:l6quiz},{n:7,views:l7views(),R:R7,quiz:l7quiz}];}
 function dzIndex(){if(DAISY.idx&&DAISY.idxLang===LANG)return DAISY.idx;const chunks=[];const box=document.createElement('div');
   dzLessons().forEach(ls=>ls.views.forEach(v=>{if(/quiz|cards/.test(v.id))return;let html='';try{html=ls.R[v.id]();}catch(e){return;}box.innerHTML=html;box.querySelectorAll('svg,.next,.howto,.smear,button').forEach(n=>n.remove());
     const title=(box.querySelector('h1,h2')||{}).textContent||v.label;
